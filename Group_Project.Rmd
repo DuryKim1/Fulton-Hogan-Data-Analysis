@@ -1,0 +1,172 @@
+---
+title: "Lab_01_GroupG"
+author: "Chathurangi Godahewa Gamage - 46827070, Dury Kim - , Renata King - , Shantikrishna Panicker"
+date: "2024-09-25"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Load Necessary Libraries
+
+```{r}
+# Load the libraries
+library(dplyr)
+library(readr)
+library(lubridate)
+library(arrow)  # To read Parquet files
+library(tidyr)
+```
+
+1. Load the data sets
+
+```{r, warning=FALSE}
+
+# Load Spark data
+sp_data <- read_csv("sp_data.csv")
+
+# Load Vodafone data (parquet format)
+vf_data <- read_parquet("vf_data.parquet")
+
+# Load SA2 concordance data
+sa2_data <- read_csv("sa2_2023.csv", skip = 6)
+
+# Load population estimates
+pop_estimates <- read_csv("subnational_pop_ests.csv")
+```
+
+2. Clean and Process Data
+Process Timestamps and Cleaning Missing Data
+
+```{r}
+# Clean Spark Data
+sp_data <- sp_data %>%
+  mutate(ts = as_datetime(ts),  # Convert timestamp to datetime
+         cnt = replace_na(cnt, 0))  # Replace NA values in count
+head(sp_data)
+```
+
+```{r}
+# Clean and process Vodafone data
+vf_data <- vf_data %>%
+  mutate(dt = as_datetime(dt),  # Convert dt to proper datetime format
+         devices = replace_na(devices, 0))  # Replace NA values in devices column with 0
+
+# Check the cleaned data
+head(vf_data)
+
+```
+
+Merge with SA2 Codes
+sp_data set
+
+```{r}
+# Remove the '...3' column by selecting only the relevant columns
+sa2_data <- sa2_data %>%
+  select(Code, Descriptor)
+
+# Check the result
+colnames(sa2_data)
+head(sa2_data)
+
+```
+
+First Ensure merging data types
+
+```{r}
+# Check the data type of sp_data$sa2
+str(sp_data$sa2)
+
+# If sp_data$sa2 is not numeric, convert it to numeric
+sp_data <- sp_data %>%
+  mutate(sa2 = as.numeric(sa2))
+```
+
+```{r}
+# Merge sp_data with sa2_data using the SA2 codes
+sp_data_merged <- sp_data %>%
+  left_join(sa2_data, by = c("sa2" = "Code"))
+
+# Check the merged result
+head(sp_data_merged)
+```
+
+Merge with SA2 codes with vf_dataset
+
+```{r}
+# Check the column names in vf_data
+colnames(vf_data)
+str(vf_data)
+```
+
+```{r}
+# Convert area in vf_data to numeric (if it isn't already)
+vf_data <- vf_data %>%
+  mutate(area = as.numeric(area))
+```
+
+Perform merge
+
+```{r}
+# Merge vf_data with sa2_data using the SA2 codes
+vf_data_merged <- vf_data %>%
+  left_join(sa2_data, by = c("area" = "Code"))
+
+# Check the merged result
+head(vf_data_merged)
+```
+3. Aggregate Data for population count
+
+Aggregate the population counts based on the SA2 code and datetime.
+
+```{r}
+# Aggregate Spark data by SA2 and timestamp, dropping groups after summarizing
+sp_data_aggregated <- sp_data_merged %>%
+  group_by(sa2, ts) %>%
+  summarise(count = sum(cnt, na.rm = TRUE), .groups = "drop")
+
+# Aggregate Vodafone data similarly, dropping groups after summarizing
+vf_data_aggregated <- vf_data_merged %>%
+  group_by(area, dt) %>%
+  summarise(count = sum(devices, na.rm = TRUE), .groups = "drop")
+
+```
+
+Combine Spark and Vodafone Data
+
+```{r}
+# Merge the Spark and Vodafone data on SA2 code and timestamp
+combined_data <- full_join(
+  sp_data_aggregated, vf_data_aggregated,
+  by = c("sa2" = "area", "ts" = "dt")
+)
+
+# Check the result
+head(combined_data)
+
+```
+
+Handling missing value after combining 
+
+```{r}
+# Replace NAs with 0 in the combined count columns
+combined_data <- combined_data %>%
+  mutate(count.x = replace_na(count.x, 0),  # Spark count
+         count.y = replace_na(count.y, 0))  # Vodafone count
+
+# Optionally,  can create a total count column (sum of Spark and Vodafone counts)
+combined_data <- combined_data %>%
+  mutate(total_count = count.x + count.y)
+
+# Check the result
+head(combined_data)
+```
+
+Exporting data as gzip 
+
+```{r}
+# Export the combined data as a gzipped CSV
+write_csv(combined_data, gzfile("final_cleaned_data.csv.gz"))
+```
