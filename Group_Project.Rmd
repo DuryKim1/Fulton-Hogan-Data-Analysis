@@ -35,7 +35,36 @@ sa2_data <- read_csv("sa2_2023.csv", skip = 6)
 
 # Load population estimates
 pop_estimates <- read_csv("subnational_pop_ests.csv")
+
+# Load the new concordance and indicator datasets
+urban_rural_indicator <- read_csv("urban_rural_to_indicator_2023.csv", skip = 6)
+urban_rural_sa2_concord <- read_csv("urban_rural_to_sa2_concord_2023.csv", skip = 6)
+
 ```
+
+
+```{r}
+# Split the column under 'UR2018 V1.0.0' into two separate columns
+urban_rural_indicator_cleaned <- urban_rural_indicator %>%
+  separate(`IUR2018 V1.0.0`, into = c("UR2018_code", "Settlement_Type"), sep = ",") %>%
+  rename(UR2023_code = `UR2023 V1.0.0`, Region_Name = `...2`, Mapping_Type = `...3`)
+
+# Check the cleaned dataset
+head(urban_rural_indicator_cleaned)
+
+```
+```{r}
+# Split the column under 'UR2023 V1.0.0' into two separate columns
+urban_rural_sa2_concord_cleaned <- urban_rural_sa2_concord %>%
+  separate(`UR2023 V1.0.0`, into = c("UR2023_code", "Region"), sep = ",") %>%
+  rename(SA2_code = `SA22023 V1.0.0`, Region_Description = `...2`, Mapping_Info = `...3`)
+
+# Check the cleaned dataset
+head(urban_rural_sa2_concord_cleaned)
+
+```
+
+
 
 2. Clean and Process Data
 Process Timestamps and Cleaning Missing Data
