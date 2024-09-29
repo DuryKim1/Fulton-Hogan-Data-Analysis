@@ -1,0 +1,82 @@
+---
+title: "PDF Report Detailing Method"
+author: "Chathurangi Godahewa Gamage - 46827070, Dury Kim - 44986585, Renata King - ,Shantikrishna Panicker - 26037298 "
+date: "2024-09-28"
+output: pdf_document
+---
+
+## Methods
+
+### 1. Data Sources and Loading
+
+The data used for this project comes from multiple sources:
+
+- Spark Telecommunications Data: This dataset (sp_data.csv.gz) contains population counts for different SA2 codes over time, which serves as a proxy for population density.
+- Vodafone Telecommunications Data: Similar to the Spark data, this dataset (vf_data.parquet) contains population counts for various SA2 codes, but in Parquet format.
+- SA2 Concordance Files: The concordance data (sa2_2023.csv) provides mappings from SA2 codes to region names, which allows us to enrich the telecommunications data with geographical context.
+- Urban/Rural Indicators: Two files (urban_rural_to_indicator_2023.csv and urban_rural_to_sa2_concord_2023.csv) provide urban/rural classifications, which help distinguish between different types of areas (e.g., urban, rural, small settlements).
+
+The data was loaded using read_csv() for CSV files and read_parquet() for Parquet files. For some datasets, the first few rows were skipped to avoid metadata and focus only on the relevant data.
+
+### 2. Data Cleaning
+
+#### Spark Data
+
+The Spark data required the following cleaning steps:
+
+- Timestamp Conversion: The ts column, representing the timestamp, was converted from character to datetime format using the as_datetime() function.
+- Handling Missing Values: The cnt column, representing the population count, had some missing values. These were replaced with 0 using replace_na(), assuming that missing data implies no recorded population.
+
+#### Vodafone Data
+
+The Vodafone data underwent similar cleaning:
+
+- Timestamp Conversion: The dt column was converted to a proper datetime format.
+- Handling Missing Values: The devices column, representing population count, had missing values replaced with 0.
+
+### 3. Merging with SA2 Concordance Data
+
+After cleaning the Spark and Vodafone datasets, the next step was to enrich them with geographical information from the SA2 Concordance file.
+
+- Spark Data: The cleaned Spark data was merged with the SA2 concordance data on the SA2 code column. This added region names to each SA2 code.
+- Vodafone Data: Similarly, the Vodafone data was merged with the same concordance file using the left_join() function in R.
+
+To ensure consistency during the merge, the SA2 code column in both datasets was converted to the same data type (numeric or character as required).
+
+### 4. Merging with Urban/Rural Indicators
+
+The urban/rural indicator datasets were also cleaned before merging:
+
+- Splitting Columns: Certain columns, such as UR2018 V1.0.0, contained multiple values separated by commas. These were split into separate columns using separate(), providing the urban/rural classification and settlement type.
+- Converting Data Types: The UR2023_code and UR2018_code columns were converted to character to ensure compatibility during the join process.
+
+Once the urban/rural indicators were cleaned, they were merged with the already merged Spark and Vodafone datasets using the SA2 code.
+
+### 5. Aggregating Population Data
+
+The cleaned and merged Spark and Vodafone data were aggregated to compute total population counts for each SA2 code at each timestamp:
+
+- Spark Data Aggregation: The Spark data was grouped by SA2 code and timestamp, and the total population count for each group was computed.
+- Vodafone Data Aggregation: The Vodafone data was aggregated similarly, grouped by SA2 code and timestamp.
+
+After both datasets were aggregated, they were combined using full_join(), allowing us to include all available data from both Spark and Vodafone.
+
+### 6. Handling Missing Data After Merge
+
+Once the data from Spark and Vodafone was combined, some SA2 codes had missing values from one of the sources. To handle this:
+
+- Replacing Missing Values: Missing counts from either Spark or Vodafone were replaced with 0 to ensure completeness.
+- Total Population Count: A new column was created that summed the Spark and Vodafone counts to produce the total population count for each SA2 code at each timestamp.
+
+### 7. Final Output
+
+The final dataset contains the following columns:
+
+- SA2 Code: The Statistical Area Level 2 (SA2) code for each region.
+- Timestamp: The datetime for each observation, converted to NZST.
+- Total Population Count: The combined population count from both Spark and Vodafone datasets.
+- Region Names and Urban/Rural Classification: Added geographical context, including the name of each SA2 area and whether it is classified   as urban or rural.
+
+Finally, the data was exported as a gzipped CSV file using the write_csv() function, producing the file final_combined_data_with_regions.csv.gz.
+
+
