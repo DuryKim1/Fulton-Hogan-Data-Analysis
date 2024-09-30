@@ -25,7 +25,7 @@ library(tidyr)
 ```{r, warning=FALSE}
 
 # Load Spark data
-sp_data <- read_csv("sp_data.csv")
+sp_data <- read_csv("sp_data.csv.gz")
 
 # Load Vodafone data (parquet format)
 vf_data <- read_parquet("vf_data.parquet")
