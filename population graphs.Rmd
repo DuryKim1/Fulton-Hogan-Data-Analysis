@@ -30,16 +30,14 @@ library(tidyverse)
 ```{r, echo=FALSE, message=FALSE}
 
 #one week of spark data in christchurch central
-selected_data <- sp_data[13:181, ]
+selected_data <- combined_data[670669:670836, ]
 #june 3rd is monday june 9th is sunday
 
 #creates a linegraph
-ggplot(selected_data, aes(x = ts, y = cnt)) +
+ggplot(selected_data, aes(x = ts, y = total_count)) +
     geom_line() +
     theme_minimal() +
     labs(title = "Christchurch population from June 1st to June 9th",
          x = "Time",
          y = "Population Count")
 ```
-
-asd
