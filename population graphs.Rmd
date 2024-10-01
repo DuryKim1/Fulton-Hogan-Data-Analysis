@@ -1,0 +1,41 @@
+---
+title: "graphs of business"
+author: "Chathurangi Godahewa Gamage, Dury Kim, Renata King, Shantikrishna Panicker"
+date: "2024-10-01"
+output: pdf_document
+---
+
+print(sp_data)
+
+#134800 auckland university area code
+#326600 christchurch central area code
+#251400 wellington central area code
+
+#dont use the centra area codes because numbers are low due to them not being very residential. i think it is based on where people live not where people are around
+
+
+```{r}
+# Load the libraries
+library(dplyr)
+library(readr)
+library(lubridate)
+library(arrow)  # To read Parquet files
+library(tidyr)
+library(ggplot2)
+library(kableExtra)
+library(tidyverse)
+
+```
+
+```{r, echo=FALSE, message=FALSE}
+
+#one week of spark data in christchurch central
+selected_data <- sp_data[13:181, ]
+
+ggplot(selected_data, aes(x = ts, y = cnt)) +
+    geom_line() +
+    theme_minimal() +
+    labs(title = "Christchurch population from June 1st to June 9th",
+         x = "Time",
+         y = "Population Count")
+```
