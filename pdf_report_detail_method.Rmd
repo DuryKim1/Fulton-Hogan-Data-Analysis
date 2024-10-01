@@ -79,4 +79,14 @@ The final dataset contains the following columns:
 
 Finally, the data was exported as a gzipped CSV file using the write_csv() function, producing the file final_combined_data_with_regions.csv.gz.
 
+### 8. Future Improvements
+
+- Enhanced Day-Specific Recommendations:
+Expand the analysis to incorporate suggestions related to particular days of the week, such as weekdays compared to weekends. Identify which days have the lowest population densities, making them ideal for roadwork activities. This strategy directly addresses the key question of the best days for daytime roadwork, offering practical recommendations that can assist Fulton Hogan in reducing disruptions.
+
+- Geospatial Visualization:
+Incorporate visual tools like heatmaps or geographic maps to illustrate variations in population density across various regions and time periods. The visualization of geospatial data provides valuable insights into regional patterns and demographic shifts, making it easier for non-technical stakeholders to quickly understand the information.
+
+- Detailed Limitation Section:
+Include a detailed section that addresses the limitations of telecommunications data. Explore possible biases, inaccuracies, or gaps in the data, including variations in network coverage and challenges related to anonymization. A thorough analysis of data limitations promotes transparency and enables future users of the dataset or analysis to gain a clearer understanding and context for the findings.
 
