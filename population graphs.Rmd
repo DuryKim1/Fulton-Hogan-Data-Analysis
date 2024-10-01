@@ -11,7 +11,7 @@ print(sp_data)
 #326600 christchurch central area code
 #251400 wellington central area code
 
-#dont use the centra area codes because numbers are low due to them not being very residential. i think it is based on where people live not where people are around
+
 
 
 ```{r}
@@ -29,7 +29,7 @@ library(tidyverse)
 
 ```{r, echo=FALSE, message=FALSE}
 
-#one week of spark data in christchurch central
+#one week of combined data in christchurch central
 selected_data <- combined_data[670669:670836, ]
 #june 3rd is monday june 9th is sunday
 
@@ -37,7 +37,43 @@ selected_data <- combined_data[670669:670836, ]
 ggplot(selected_data, aes(x = ts, y = total_count)) +
     geom_line() +
     theme_minimal() +
-    labs(title = "Christchurch population from June 1st to June 9th",
-         x = "Time",
+#sets labels
+    labs(title = "Christchurch Central population from June 3rd to June 9th",
+         x = "Days",
          y = "Population Count")
+```
+
+
+
+
+
+
+```{r, echo=FALSE, message=FALSE}
+#Auckland university June 3rd to June 9th
+#chose auckland university because it is the closest area point to the city within the data given
+selected_data <- combined_data[125677:125844, ]
+
+#creates a linegraph
+ggplot(selected_data, aes(x = ts, y = total_count)) +
+    geom_line() +
+    theme_minimal() +
+    labs(title = "Auckland Central population from June 3rd to June 9th",
+         x = "Days",
+         y = "Population Count")
+```
+
+
+
+```{r, echo=FALSE, message=FALSE}
+#Wellington central June 3rd to june 9th
+selected_data <- combined_data[547693:547860, ]
+
+#creates a linegraph
+ggplot(selected_data, aes(x = ts, y = total_count)) +
+    geom_line() +
+    theme_minimal() +
+    labs(title = "Wellington Central population from June 3rd to June 9th",
+         x = "Days",
+         y = "Population Count")
+#there is an outlier at 1pm on June 7th. Possible phone/data collection outage?
 ```
