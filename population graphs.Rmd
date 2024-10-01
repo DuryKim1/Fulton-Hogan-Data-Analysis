@@ -31,7 +31,9 @@ library(tidyverse)
 
 #one week of spark data in christchurch central
 selected_data <- sp_data[13:181, ]
+#june 3rd is monday june 9th is sunday
 
+#creates a linegraph
 ggplot(selected_data, aes(x = ts, y = cnt)) +
     geom_line() +
     theme_minimal() +
@@ -39,3 +41,5 @@ ggplot(selected_data, aes(x = ts, y = cnt)) +
          x = "Time",
          y = "Population Count")
 ```
+
+asd
