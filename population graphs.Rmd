@@ -5,13 +5,16 @@ date: "2024-10-01"
 output: pdf_document
 ---
 
-print(sp_data)
 
 #134800 auckland university area code
 #326600 christchurch central area code
 #251400 wellington central area code
 
 
+
+
+#start holidays 2024-06-10
+#end holidays 2024-6-16
 
 
 ```{r}
@@ -24,56 +27,85 @@ library(tidyr)
 library(ggplot2)
 library(kableExtra)
 library(tidyverse)
-
+library(scales) #for date formatting
 ```
+
+
 
 ```{r, echo=FALSE, message=FALSE}
 
 #one week of combined data in christchurch central
-selected_data <- combined_data[670669:670836, ]
+non_holidays <- combined_data[670669:670836, ]
+holidays <- combined_data[670837:670980, ]
 #june 3rd is monday june 9th is sunday
 
-#creates a linegraph
-ggplot(selected_data, aes(x = ts, y = total_count)) +
-    geom_line() +
-    theme_minimal() +
-#sets labels
-    labs(title = "Christchurch Central population from June 3rd to June 9th",
-         x = "Days",
-         y = "Population Count")
-```
+ggplot() +
+  geom_line(data = non_holidays, aes(x = ts, y = total_count, color = "Non-Holidays")) +
+  geom_line(data = holidays, aes(x = ts, y = total_count, color = "Holidays")) +
+  labs(title = "Christchurch CBD Population", x = "Days", y = "Population") +
+  scale_color_manual(values = c("Non-Holidays" = "blue", "Holidays" = "red")) +
+  scale_x_datetime(breaks = date_breaks("1 day"), labels = date_format("%b %d")) +  # Custom date format
+  theme_minimal() +
+  theme(
+    legend.title = element_blank(),
+    axis.title = element_text(size = 10),  # Adjust axis title size
+    axis.text = element_text(size = 8),     # Adjust axis text size
+    plot.title = element_text(size = 12)    # Adjust plot title size
+  )
 
-
-
-
-
-
-```{r, echo=FALSE, message=FALSE}
-#Auckland university June 3rd to June 9th
-#chose auckland university because it is the closest area point to the city within the data given
-selected_data <- combined_data[125677:125844, ]
-
-#creates a linegraph
-ggplot(selected_data, aes(x = ts, y = total_count)) +
-    geom_line() +
-    theme_minimal() +
-    labs(title = "Auckland Central population from June 3rd to June 9th",
-         x = "Days",
-         y = "Population Count")
 ```
 
 
 
 ```{r, echo=FALSE, message=FALSE}
-#Wellington central June 3rd to june 9th
-selected_data <- combined_data[547693:547860, ]
 
-#creates a linegraph
-ggplot(selected_data, aes(x = ts, y = total_count)) +
-    geom_line() +
-    theme_minimal() +
-    labs(title = "Wellington Central population from June 3rd to June 9th",
-         x = "Days",
-         y = "Population Count")
-#there is an outlier at 1pm on June 7th. Possible phone/data collection outage?
+#chose auckland university because it is closest point to auckland cbd given in data
+non_holidays <- combined_data[125677:125844, ]
+holidays <- combined_data[125855:125988, ]
+
+
+ggplot() +
+  geom_line(data = non_holidays, aes(x = ts, y = total_count, color = "Non-Holidays")) +
+  geom_line(data = holidays, aes(x = ts, y = total_count, color = "Holidays")) +
+  labs(title = "Auckland CBD Population", x = "Days", y = "Population") +
+  scale_color_manual(values = c("Non-Holidays" = "blue", "Holidays" = "red")) +
+  scale_x_datetime(breaks = date_breaks("1 day"), labels = date_format("%b %d")) +  # Custom date format
+  theme_minimal() +
+  theme(
+    legend.title = element_blank(),
+    axis.title = element_text(size = 10),  # Adjust axis title size
+    axis.text = element_text(size = 8),     # Adjust axis text size
+    plot.title = element_text(size = 12)    # Adjust plot title size
+  )
+
 ```
+
+
+
+```{r, echo=FALSE, message=FALSE}
+
+#chose auckland university because it is closest point to auckland cbd given in data
+non_holidays <- combined_data[547693:547860, ]
+holidays <- combined_data[547861:548004, ]
+
+
+ggplot() +
+  geom_line(data = non_holidays, aes(x = ts, y = total_count, color = "Non-Holidays")) +
+  geom_line(data = holidays, aes(x = ts, y = total_count, color = "Holidays")) +
+  labs(title = "Wellington CBD Population", x = "Days", y = "Population") +
+  scale_color_manual(values = c("Non-Holidays" = "blue", "Holidays" = "red")) +
+  scale_x_datetime(breaks = date_breaks("1 day"), labels = date_format("%b %d")) +  # Custom date format
+  theme_minimal() +
+  theme(
+    legend.title = element_blank(),
+    axis.title = element_text(size = 10),  # Adjust axis title size
+    axis.text = element_text(size = 8),     # Adjust axis text size
+    plot.title = element_text(size = 12)    # Adjust plot title size
+  )
+
+```
+
+
+
+
+
