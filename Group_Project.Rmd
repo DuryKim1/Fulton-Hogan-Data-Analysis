@@ -1,6 +1,6 @@
 ---
 title: "Lab_01_GroupG"
-author: "Chathurangi Godahewa Gamage - 46827070, Dury Kim - , Renata King - , Shantikrishna Panicker"
+author: "Chathurangi Godahewa Gamage, Dury Kim , Renata King  , Shantikrishna Panicker"
 date: "2024-09-25"
 output: pdf_document
 ---
@@ -53,6 +53,7 @@ urban_rural_indicator_cleaned <- urban_rural_indicator %>%
 head(urban_rural_indicator_cleaned)
 
 ```
+
 ```{r}
 # Split the column under 'UR2023 V1.0.0' into two separate columns
 urban_rural_sa2_concord_cleaned <- urban_rural_sa2_concord %>%
@@ -64,7 +65,28 @@ head(urban_rural_sa2_concord_cleaned)
 
 ```
 
+```{r}
+# Convert UR2023_code to character in urban_rural_sa2_concord_cleaned
+urban_rural_sa2_concord_cleaned <- urban_rural_sa2_concord_cleaned %>%
+  mutate(UR2023_code = as.character(UR2023_code))
 
+# Convert UR2023_code to character in urban_rural_indicator_cleaned
+urban_rural_indicator_cleaned <- urban_rural_indicator_cleaned %>%
+  mutate(UR2023_code = as.character(UR2023_code))
+```
+
+
+
+
+```{r}
+# Merge the datasets on UR2023_code
+final_combined_data_with_regions <- urban_rural_sa2_concord_cleaned %>%
+  left_join(urban_rural_indicator_cleaned, by = "UR2023_code")
+
+# Check the merged result
+head(final_combined_data_with_regions)
+
+```
 
 2. Clean and Process Data
 Process Timestamps and Cleaning Missing Data
@@ -193,9 +215,57 @@ combined_data <- combined_data %>%
 head(combined_data)
 ```
 
+
+Before merging, ensure that the sa2 column in combined_data and the SA2_code column in urban_rural_sa2_concord_cleaned have the same data type 
+```{r}
+# Convert sa2 to character in combined_data 
+combined_data <- combined_data %>%
+  mutate(sa2 = as.character(sa2))
+
+# Convert SA2_code to character in urban_rural_sa2_concord_cleaned
+urban_rural_sa2_concord_cleaned <- urban_rural_sa2_concord_cleaned %>%
+  mutate(SA2_code = as.character(SA2_code))
+
+```
+
+
+Merge combined_data with urban_rural_sa2_concord_cleaned
+
+```{r}
+# Merge final_combined_data with urban_rural_sa2_concord_cleaned
+final_combined_with_concord <- combined_data %>%
+  left_join(urban_rural_sa2_concord_cleaned, by = c("sa2" = "SA2_code"))
+
+# Check the merged result
+head(final_combined_with_concord)
+
+```
+
+```{r}
+# Merge the combined dataset with urban_rural_indicator_cleaned
+final_combined_with_regions <- final_combined_with_concord %>%
+  left_join(urban_rural_indicator_cleaned, by = "UR2023_code")
+
+# Check the final result
+head(final_combined_with_regions)
+
+```
+
+```{r}
+# Keep only the necessary columns for the final dataset
+final_cleaned_data <- final_combined_with_regions %>%
+  select(sa2, ts,count.x, count.y, total_count, UR2023_code, UR2018_code) %>%  # Select relevant columns
+  distinct()  # Remove any duplicate rows
+
+# Check the cleaned result
+head(final_cleaned_data)
+```
+
+
 Exporting data as gzip 
 
 ```{r}
-# Export the combined data as a gzipped CSV
-write_csv(combined_data, gzfile("final_cleaned_data.csv.gz"))
+# Export the final dataset with regions as a gzipped CSV
+write_csv(final_cleaned_data, gzfile("final_cleaned_data.csv.gz"))
+
 ```
