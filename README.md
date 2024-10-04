@@ -103,3 +103,4 @@ After running all scripts, the final dataset (final_combined_data_with_regions.c
 
 ### **Trello links**
 Week 1 trello: https://github.com/DATA422-24S2/Lab01_GroupG/tree/main/trello%20w1%20screenshots
+Week 2 trello: https://github.com/DATA422-24S2/Lab01_GroupG/tree/main/trello%20w2%20screenshots
