@@ -215,11 +215,11 @@ Overall, Across all three cities, there is a consistent and noticeable decrease 
 
 ### 02. Which days are best if roadworks must be completed during the day ?
 
-#### Introduction
-This report examines the essential question of which days are best for carrying out roadworks during daytime hours. The goal is to minimize public disruption by identifying the days with the lowest daytime population across different areas. The analysis provides a clear, data-driven recommendation for the most appropriate days to perform roadworks, particularly between 9 AM and 5 PM.
+#### Objective
+The purpose of this analysis is to determine the best days for conducting daytime roadworks in order to minimize disruptions for both traffic and local residents in the affected areas. This information will support the decision-making process for scheduling roadwork activities.
 
 #### Data Overview
-The research utilizes population count data obtained from Spark and Vodafone, categorized by SA2 regions across New Zealand. This data includes Spark's  representation of population movement via mobile signals and Vodafone's measure of the number of connected devices in particular locations. The merging of these two datasets was carried out alongside geographical information associated with SA2 codes, which represent statistical geographic areas. As a result, the final dataset provides detailed daytime population counts for each SA2 region, broken down by day of the week.
+The research uses population count data obtained from Spark and Vodafone, categorized by SA2 regions across New Zealand. This data includes Spark's  representation of population movement via mobile signals and Vodafone's measure of the number of connected devices in particular locations. The merging of these two datasets was carried out alongside geographical information associated with SA2 codes, which represent statistical geographic areas. As a result, the final dataset provides detailed daytime population counts for each SA2 region, broken down by day of the week.
 
 #### Methodology
 - Data Cleaning and merging: 
