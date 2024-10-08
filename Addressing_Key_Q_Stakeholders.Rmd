@@ -209,3 +209,42 @@ Overall, Across all three cities, there is a consistent and noticeable decrease 
 - Increase safety for workers, as fewer people and vehicles will be present in high-traffic areas.
 
 - Improve operational efficiency, as there will be fewer interruptions and less congestion during construction.
+
+
+
+
+### 02. Which days are best if roadworks must be completed during the day ?
+
+#### Introduction
+This report examines the essential question of which days are best for carrying out roadworks during daytime hours. The goal is to minimize public disruption by identifying the days with the lowest daytime population across different areas. The analysis provides a clear, data-driven recommendation for the most appropriate days to perform roadworks, particularly between 9 AM and 5 PM.
+
+#### Data Overview
+The research utilizes population count data obtained from Spark and Vodafone, categorized by SA2 regions across New Zealand. This data includes Spark's  representation of population movement via mobile signals and Vodafone's measure of the number of connected devices in particular locations. The merging of these two datasets was carried out alongside geographical information associated with SA2 codes, which represent statistical geographic areas. As a result, the final dataset provides detailed daytime population counts for each SA2 region, broken down by day of the week.
+
+#### Methodology
+- Data Cleaning and merging: 
+The datasets from Spark and Vodafone were cleaned to handle missing values and convert timestamps into datetime formats. Following this, the datasets were merged using SA2 codes, which enabled the aggregation of population counts.
+- Daytime Hours Filtering:
+The dataset was adjusted to focus on daytime hours, specifically from 9 AM to 5 PM, as these are the key times for roadwork activities.
+- Aggregating Data by Day and Region:
+Population counts for each SA2 region were gathered according to the day of the week. An analysis of the average population counts for each weekday was performed to identify the best days for carrying out roadworks.
+- Visual Analysis:
+A bar chart was developed to display the average daytime population for each day of the week, allowing stakeholders to quickly interpret the results.
+
+#### Key Findings
+The analysis revealed clear variations in the average daytime population across the week, with the following figures: 
+- Monday averaged 12,876; 
+- Tuesday had 12,543; 
+- Wednesday recorded 12,349; 
+- Thursday's average was 12,201; 
+- Friday saw 12,109;
+- Saturday's population dropped to 10,503; and 
+- Sunday reached the lowest point at 9,068.
+
+Sunday showed the lowest average daytime population, making it the best day for roadwork. Furthermore, Friday and Saturday also show a lower population compared to weekdays.
+
+#### Recommendation
+The analysis indicates that Sunday is the most suitable day for conducting roadworks, as it consistently experiences the lowest average daytime population, thereby reducing disruption to traffic and local residents.
+
+#### Conclusion
+The findings suggests that Sunday is the best day for conducting daytime roadworks in the specified areas. This suggestion will enable Fulton Hogan to enhance their roadwork planning, minimizing public disruption and promoting more efficient operations.
