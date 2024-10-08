@@ -10,6 +10,9 @@ knitr::opts_chunk$set(echo = TRUE, warning = FALSE)
 ```
 
 
+## Key question 2:
+Which days are best if roadworks must be completed during the day ?
+
 ### Step 1: Load Necessary Libraries
 ```{r echo=TRUE}
 library(dplyr)
@@ -124,7 +127,7 @@ ggplot(avg_population_by_day, aes(x = day_of_week, y = avg_population)) +
 ```
 
 ### Analysis of Daytime Population by Day of the Week
-The chart below shows the average daytime population for each day of the week. Based on this data, the best day to complete roadworks would be the day with the lowest population.
+The chart shows the average daytime population for each day of the week. Based on this data, the best day to complete roadworks would be the day with the lowest population.
 
 ### Conclusion
 Based on the average population data, Sunday has the lowest average daytime population of approximately 9,068 people. Therefore, Sunday is the most suitable day for roadworks to minimize disruption.
