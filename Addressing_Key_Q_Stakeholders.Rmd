@@ -1,6 +1,6 @@
 ---
 title: "Fulton Hogan Roadworks Timing Analysis"
-author: "Chathurangi Godahewa Gamage, Dury Kim , Renata King  , Shantikrishna Panicker"
+author: "Chathurangi Godahewa Gamage (46827070), Dury Kim (44986585) , Renata King (45677452)  , Shantikrishna Panicker (26037298)"
 date: "2024-10-02"
 output: pdf_document
 ---
@@ -57,11 +57,7 @@ library(readr)
 library(dplyr)
 
 # Load the gzipped CSV file
-final_cleaned_data <- read_csv("final_cleaned_data.csv.gz")
-
-# Preview the first few rows to check that the data was loaded correctly
-head(final_cleaned_data)
-
+final_cleaned_data <- read_csv("final_cleaned_data.csv.gz", show_col_types = FALSE)
 ```
 
 ```{r Christchurch, echo=FALSE, message=FALSE}
