@@ -42,3 +42,9 @@ output: pdf_document
 
 - The use of SA2-level population data introduces a limitation in precision. Population densities may vary significantly within SA2 regions. Especially in CBD areas with high population turnover. SA2 boundaries might not capture this fine grained line effectively.
 
+### 8. Actual population vs phone signals
+
+- In Auckland, the phone signal estimates show discrepancies with actual population figures. During non-holidays, the phone signal count is about 15,792 (87% of estimated) , and during holidays, it’s around 14,139 (78% of estimated). However, the estimated count of people is 18,130, indicating that phone signal data may underrepresent the true population.
+- In Christchurch results are similar with 17114 (75% of estimated) during non-holidays, and during the holidays 15338 (67% of estimated).
+- Wellington had very clear differences as the estimated count is around 23380, and the non-holidays and holidays count were 511290 and 399265 respectively. Whether the estimation was grossly underestimated (which is unlikely as Auckland and Christchurch are relatively similar) or there was an issue with the observed counts, Wellington had clear discrepancies.
+- Due to this it is safe to say that Wellington should not be used as an accurate source of information
