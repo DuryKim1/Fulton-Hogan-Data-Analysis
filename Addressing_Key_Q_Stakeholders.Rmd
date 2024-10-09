@@ -212,39 +212,128 @@ Overall, Across all three cities, there is a consistent and noticeable decrease 
 
 
 
-
 ### 02. Which days are best if roadworks must be completed during the day ?
 
 #### Objective
-The purpose of this analysis is to determine the best days for conducting daytime roadworks in order to minimize disruptions for both traffic and local residents in the affected areas. This information will support the decision-making process for scheduling roadwork activities.
+This analysis seeks to identify the best days for conducting daytime roadworks in order to minimize disruptions for both traffic and local residents.By scheduling these activities during periods of minimal population presence in the work zones, Fulton Hogan can execute projects more effectively, lessen public grievances, and enhance safety. The report utilizes population data to offer data-driven recommendations that will aid in making informed scheduling choices and improving overall operational efficiency.
 
 #### Data Overview
-The research uses population count data obtained from Spark and Vodafone, categorized by SA2 regions across New Zealand. This data includes Spark's  representation of population movement via mobile signals and Vodafone's measure of the number of connected devices in particular locations. The merging of these two datasets was carried out alongside geographical information associated with SA2 codes, which represent statistical geographic areas. As a result, the final dataset provides detailed daytime population counts for each SA2 region, broken down by day of the week.
+This analysis utilizes population data collected from two primary sources:
+
+- Spark Data: 
+Population movement is depicted using mobile signal data. Spark data tracks the real-time locations of mobile users, providing valuable insights into shifts in population density across different areas.
+
+- Vodafone Data: 
+This data measures the number of connected devices, such as smartphones, across various locations. Vodafone's information provides an extra layer of insight into population trends, enhancing the data gathered from Spark.
+
+- Geographic Information and SA2 Codes:
+Both datasets are associated with SA2 codes, which represent statistical geographic areas utilized by the New Zealand government for demographic studies. These codes facilitate the connection of population data to distinct geographic regions, enabling precise evaluation of population density within those areas. This framework is essential for planning roadworks with a comprehensive understanding of the daily activity patterns of the local population.
+
+- Merging the Datasets:
+Combining the Spark and Vodafone datasets provides an in-depth view of population trends in the specified areas. This integration allows for the collection of accurate metrics on the number of people in specific locations at certain times, while also leveraging mobile signal and device connectivity data to improve the accuracy of population estimates.
 
 #### Methodology
-- Data Cleaning and merging: 
-The datasets from Spark and Vodafone were cleaned to handle missing values and convert timestamps into datetime formats. Following this, the datasets were merged using SA2 codes, which enabled the aggregation of population counts.
-- Daytime Hours Filtering:
-The dataset was adjusted to focus on daytime hours, specifically from 9 AM to 5 PM, as these are the key times for roadwork activities.
-- Aggregating Data by Day and Region:
-Population counts for each SA2 region were gathered according to the day of the week. An analysis of the average population counts for each weekday was performed to identify the best days for carrying out roadworks.
+The analysis was conducted using a systematic approach to ensure accurate and actionable insights.
+
+- Data Cleaning and Preparation 
+The raw data obtained from Spark and Vodafone contained population counts for various regions, each linked to specific timestamps. The following steps were taken for data preparation:
+    - Handling Missing Values: Missing values in the datasets were addressed to maintain the integrity of the analysis. Population counts that were absent were either interpolated or excluded based on their significance to the particular analysis.
+    - Datetime Conversion: The datasets timestamps were transformed into a uniform datetime format. This transformation facilitated accurate data filtering based on particular times of the day.
+
+- Filtering for Daytime Hours
+Roadworks typically take place during daylight hours to improve visibility and safety. As a result, the dataset was adjusted to focus on daytime hours, specifically from 9 AM to 5 PM. This method ensures that the analysis aligns with the practical needs of roadwork scheduling. The filtering process removed data from nighttime and early morning hours, which are considered irrelevant for this study.
+
+- Aggregating Population Data by Day of the Week
+The cleaned and filtered data was then grouped by:
+    - SA2 Code: Accurate population estimates for particular geographic areas are essential.
+    - Day of the Week: To consider the variations in population across different days.
+
+The average daily population for each SA2 region was computed, offering insights into the typical number of individuals present in these areas throughout the week. This analysis enabled the identification of days with the lowest population levels.
+
 - Visual Analysis:
-A bar chart was developed to display the average daytime population for each day of the week, allowing stakeholders to quickly interpret the results.
+A bar chart was developed to illustrate the average population figures for each day of the week. This visualization facilitates an immediate comparison of population levels throughout the week, allowing stakeholders to easily discern the days with the lowest attendance. The chart is especially beneficial for non-technical stakeholders, as it conveys the information in an accessible manner.
+
+Load Necessary Libraries
+```{r include=FALSE, warning = FALSE}
+library(dplyr)
+library(lubridate)
+library(readr)
+library(arrow)
+library(ggplot2)
+```
+
+```{r echo=FALSE, warning = FALSE}
+
+# Filter for daytime hours (9 AM to 5 PM)
+daytime_data <- final_cleaned_data %>%
+  filter(hour(ts) >= 9 & hour(ts) <= 17)
+
+# Aggregate population counts by SA2 and day
+daytime_aggregated_data <- daytime_data %>%
+  mutate(day = as_date(ts)) %>%  # Extract day from timestamp
+  group_by(sa2, day) %>%
+  summarise(total_daytime_population = sum(total_count, na.rm = TRUE), .groups = "drop")
+
+# Now plot the average population by day of the week
+ggplot(daytime_aggregated_data %>%
+         mutate(day_of_week = wday(day, label = TRUE)) %>%
+         group_by(day_of_week) %>%
+         summarise(avg_population = mean(total_daytime_population, na.rm = TRUE)),
+       aes(x = day_of_week, y = avg_population)) +
+  geom_bar(stat = "identity", fill = "steelblue", width = 0.7, color = "black") +
+  geom_text(aes(label = round(avg_population, 0)), vjust = -0.5, size = 3, color = "black") +
+  labs(title = "Average Population by Day of the Week",
+       x = "Day of the Week",
+       y = "Average Daytime Population") +
+  theme_minimal(base_size = 12) +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5, size = 16),
+        axis.text.x = element_text(face = "bold", size = 10),
+        axis.text.y = element_text(size = 10),
+        axis.title.x = element_text(face = "bold", size = 12),
+        axis.title.y = element_text(face = "bold", size = 12),
+        panel.grid.major = element_line(color = "gray80", linetype = "dashed"))
+```
+
 
 #### Key Findings
-The analysis revealed clear variations in the average daytime population across the week, with the following figures: 
-- Monday averaged 12,876; 
-- Tuesday had 12,543; 
-- Wednesday recorded 12,349; 
-- Thursday's average was 12,201; 
-- Friday saw 12,109;
-- Saturday's population dropped to 10,503; and 
-- Sunday reached the lowest point at 9,068.
+The analysis reveals considerable variations in population levels over the course of the week. These insights are crucial for scheduling roadworks on days with lower population density, which will help minimize potential disruptions.
 
-Sunday showed the lowest average daytime population, making it the best day for roadwork. Furthermore, Friday and Saturday also show a lower population compared to weekdays.
+The analysis revealed clear variations in the average daytime population across the week, with the following figures:
+
+```{r include=FALSE}
+# Load the necessary package
+library(kableExtra)
+```
+
+
+```{r echo=FALSE, warning = FALSE}
+# Load the necessary package
+library(kableExtra)
+
+# Create a data frame for the key findings
+key_findings <- data.frame(
+  Day = c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
+  Average_Population = c(12876, 12543, 12349, 12201, 12109, 10503, 9068)
+)
+
+# Use inline CSS to make the caption bold, larger, black, and prevent text wrapping
+knitr::kable(key_findings, col.names = c("Day of the Week", "Average Daytime Population"),
+             caption = "<span style='font-size:22px; font-weight:bold; color:black; white-space:nowrap;'>Average Daytime Population by Day of the Week</span>") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "bordered"), 
+                position = "center", full_width = FALSE)
+
+```
+
+The data reveals a clear trend: Sunday consistently has the lowest average population in different regions. As a result, Sunday is the ideal day for carrying out roadworks. Although Saturday and Friday are also good options due to their relatively lower populations compared to other weekdays, Sunday stands out as the best choice.
 
 #### Recommendation
-The analysis indicates that Sunday is the most suitable day for conducting roadworks, as it consistently experiences the lowest average daytime population, thereby reducing disruption to traffic and local residents.
+The analysis suggests that Sunday is the best day for carrying out roadworks. By scheduling these activities on Sunday, Fulton Hogan can significantly reduce public inconvenience, minimize traffic disruptions, and improve the safety and efficiency of their operations. This recommendation is backed by strong evidence from population data.
+
+- Additional Recommendations:
+    - Saturday could be a suitable choice for carrying out roadworks, particularly if there is a need to extend operations into the weekend.
+    - It is recommended to avoid Monday and Tuesday, as these days usually see the highest traffic levels, leading to more disruptions and potential delays in roadwork projects.
 
 #### Conclusion
-The findings suggests that Sunday is the best day for conducting daytime roadworks in the specified areas. This suggestion will enable Fulton Hogan to enhance their roadwork planning, minimizing public disruption and promoting more efficient operations.
+The findings in this report provide a strong recommendation for Fulton Hogan's roadwork scheduling approach. Carrying out roadworks on Sundays offers the best opportunity to lessen public disruption, which in turn minimizes the effects on traffic flow and local residents. This strategy is anticipated to improve project efficiency while also enhancing Fulton Hogan's reputation as a company that values public convenience and safety in its operations.
+By implementing these suggestions, Fulton Hogan can enhance the efficiency of its roadwork operations, adhere to project timelines more successfully, and sustain favorable relationships.
+
