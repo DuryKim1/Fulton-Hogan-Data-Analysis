@@ -51,7 +51,7 @@ library(scales) #for date formatting
 ```
 
 
-```{r}
+```{r, include=FALSE}
 # Load the necessary libraries
 library(readr)
 library(dplyr)
