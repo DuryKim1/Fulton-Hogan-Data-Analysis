@@ -249,14 +249,6 @@ The average daily population for each SA2 region was computed, offering insights
 - Visual Analysis:
 A bar chart was developed to illustrate the average population figures for each day of the week. This visualization facilitates an immediate comparison of population levels throughout the week, allowing stakeholders to easily discern the days with the lowest attendance. The chart is especially beneficial for non-technical stakeholders, as it conveys the information in an accessible manner.
 
-Load Necessary Libraries
-```{r include=FALSE, warning = FALSE}
-library(dplyr)
-library(lubridate)
-library(readr)
-library(arrow)
-library(ggplot2)
-```
 
 ```{r echo=FALSE, warning = FALSE}
 
@@ -352,14 +344,7 @@ To begin the analysis I loaded necessary telecommunication and GIS data, includi
 ```{r, results="hide"}
 
 #Loading final cleaned and GIS data.
-
-library(readr)
-
-
-library(leaflet)
-library(leaflet.extras)
-library(sf)       
-library(dplyr)    
+  
 
 cleaned_data <- read_csv("final_cleaned_data.csv.gz")
 head(cleaned_data)
