@@ -79,6 +79,7 @@ The final dataset contains the following columns:
 
 Finally, the data was exported as a gzipped CSV file using the write_csv() function, producing the file final_combined_data_with_regions.csv.gz.
 
+## Charts
 
 #134800 auckland university area code
 #326600 christchurch central area code
@@ -91,7 +92,7 @@ Finally, the data was exported as a gzipped CSV file using the write_csv() funct
 #end holidays 2024-6-16
 
 
-```{r}
+```{r, include=FALSE}
 # Load the libraries
 library(dplyr)
 library(readr)
@@ -105,9 +106,6 @@ library(scales) #for date formatting
 ```
 
 ```{r}
-# Load the necessary libraries
-library(readr)
-library(dplyr)
 
 # Load the gzipped CSV file
 final_cleaned_data <- read_csv("final_cleaned_data.csv.gz")
@@ -207,7 +205,7 @@ ggplot() +
 
 
 
-#### Limitations of Data
+## Limitations of Data
 
 
 
@@ -245,7 +243,7 @@ ggplot() +
 - The use of SA2-level population data introduces a limitation in precision. Population densities may vary significantly within SA2 regions. Especially in CBD areas with high population turnover. SA2 boundaries might not capture this fine grained line effectively.
 
 
-### 8. Future Improvements
+##  Future Improvements
 
 - Enhanced Day-Specific Recommendations:
 Expand the analysis to incorporate suggestions related to particular days of the week, such as weekdays compared to weekends. Identify which days have the lowest population densities, making them ideal for roadwork activities. This strategy directly addresses the key question of the best days for daytime roadwork, offering practical recommendations that can assist Fulton Hogan in reducing disruptions.
