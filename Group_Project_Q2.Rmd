@@ -1,0 +1,133 @@
+---
+title: "Group_Project_Q2"
+author: "SP"
+date: "2024-10-07"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE)
+```
+
+
+## Key Question 2
+####Which days are best if roadworks must be completed during the day ?
+
+### Step 1: Load Necessary Libraries
+```{r echo=TRUE}
+library(dplyr)
+library(lubridate)
+library(readr)
+library(arrow)
+library(ggplot2)
+```
+
+
+### Step 2: Load the Exported Cleaned Data
+```{r}
+# Load the final cleaned data from the gzipped CSV file
+final_cleaned_data <- read_csv(gzfile("final_cleaned_data.csv.gz"))
+
+# Check the first few rows of the data to ensure it is loaded correctly
+head(final_cleaned_data)
+```
+
+### Step 3: Filter for Daytime Hours
+```{r}
+# Filter data for daytime hours (9 AM to 5 PM)
+daytime_data <- final_cleaned_data %>%
+  filter(hour(ts) >= 9 & hour(ts) <= 17)
+
+# Check the filtered data
+head(daytime_data)
+```
+
+### Step 4: Aggregate Population Counts by Day
+Aggregate the population counts for each SA2 code and each day. We will sum up the population counts during daytime hours to get the total population for each day.
+```{r}
+# Aggregate population counts by SA2 and day
+daytime_aggregated_data <- daytime_data %>%
+  mutate(day = as_date(ts)) %>%  # Extract day from timestamp
+  group_by(sa2, day) %>%
+  summarise(total_daytime_population = sum(total_count, na.rm = TRUE), .groups = "drop")
+
+# Check the aggregated result
+head(daytime_aggregated_data)
+```
+
+### Step 5: Identify the Best Days for Roadworks
+To identify the best days for roadworks, we need to sort the data by the total_daytime_population in ascending order and select the days with the lowest population for each sa2.
+```{r}
+# Find the days with the lowest population counts for each SA2
+best_days <- daytime_aggregated_data %>%
+  group_by(sa2) %>%
+  filter(total_daytime_population == min(total_daytime_population)) %>%
+  arrange(sa2, total_daytime_population)
+
+# Display the best days for roadworks
+print(best_days)
+```
+
+### Step 6: Filter and Aggregate Data by Daytime Hours
+We filter the data to focus on population counts during daytime hours.Then, we aggregate the data by summing the total population for each day and SA2 region.
+```{r}
+# Filter for daytime hours (9 AM to 5 PM)
+daytime_data <- final_cleaned_data %>%
+  filter(hour(ts) >= 9 & hour(ts) <= 17)
+
+# Aggregate population counts by SA2 and day
+daytime_aggregated_data <- daytime_data %>%
+  mutate(day = as_date(ts)) %>%  # Extract day from timestamp
+  group_by(sa2, day) %>%
+  summarise(total_daytime_population = sum(total_count, na.rm = TRUE), .groups = "drop")
+
+# Check the result
+head(daytime_aggregated_data)
+```
+
+### Step 7: Add the Day of the Week Column
+This step adds a column to indicate the day of the week for each entry.
+```{r}
+# Add day of the week column to the aggregated data
+daytime_aggregated_data <- daytime_aggregated_data %>%
+  mutate(day_of_week = wday(day, label = TRUE))
+```
+
+
+### Step 8: Calculate Average Population by Day of the Week
+We calculate the mean population for each day of the week, to see which day has the lowest or highest average population.
+```{r}
+# Calculate the average population by day of the week
+avg_population_by_day <- daytime_aggregated_data %>%
+  group_by(day_of_week) %>%
+  summarise(avg_population = mean(total_daytime_population, na.rm = TRUE))
+
+# Check the result
+print(avg_population_by_day)
+```
+
+
+### Step 9: Plot the Average Population by Day of the Week
+Plot the average population by day of the week. We generate a bar plot to visualize the average population for each day of the week.
+```{r}
+# Bar plot
+ggplot(avg_population_by_day, aes(x = day_of_week, y = avg_population)) +
+  geom_bar(stat = "identity", fill = "steelblue", width = 0.7, color = "black") +  
+  geom_text(aes(label = round(avg_population, 0)), vjust = -0.5, size = 3, color = "black") +  
+  labs(title = "Average Population by Day of the Week",
+       x = "Day of the Week",
+       y = "Average Daytime Population") +  # Removed subtitle
+  theme_minimal(base_size = 12) +  # Reduced base font size
+  theme(plot.title = element_text(face = "bold", hjust = 0.5, size = 16),  # Slightly smaller title
+        axis.text.x = element_text(face = "bold", size = 10),  # Smaller x-axis text
+        axis.text.y = element_text(size = 10),  # Smaller y-axis text
+        axis.title.x = element_text(face = "bold", size = 12),  # Reduced x-axis title font size
+        axis.title.y = element_text(face = "bold", size = 12),  # Reduced y-axis title font size
+        panel.grid.major = element_line(color = "gray80", linetype = "dashed"))  # Dashed grid lines
+```
+
+### Analysis of Daytime Population by Day of the Week
+The chart shows the average daytime population for each day of the week. Based on this data, the best day to complete roadworks would be the day with the lowest population.
+
+### Conclusion
+Based on the average population data, Sunday has the lowest average daytime population of approximately 9,068 people. Therefore, Sunday is the most suitable day for roadworks to minimize disruption.

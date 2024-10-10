@@ -1,0 +1,335 @@
+---
+title: "Fulton Hogan Roadworks Timing Analysis"
+author: "Chathurangi Godahewa Gamage (46827070), Dury Kim (44986585) , Renata King (45677452)  , Shantikrishna Panicker (26037298)"
+date: "2024-10-02"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## INTRODUCTION
+
+Fulton Hogan faces the challenge of conducting roadworks in bustling city centers, where high traffic and large populations can lead to disruptions, increased costs, and safety risks for workers. This report investigates whether planning roadworks during school holidays, particularly in the central business districts (CBDs) of Auckland, Wellington, and Christchurch, could help minimize these challenges by reducing the number of people and vehicles in the area.
+
+We analyzed population data from telecommunications sources, Spark and Vodafone, during two specific periods:
+
+- Normal Week: June 3rd to June 9th, 2024 (representing a regular working week).
+- School Holiday Week: June 10th to June 16th, 2024 (a week when schools are on holiday).
+
+By comparing population levels between these two periods, this report aims to determine if school holidays result in a significant reduction in population density in CBD areas, which could make these periods more suitable for roadworks.
+
+## Key Questions
+
+### 01. Does it make sense to plan roadworks for school holidays in CBD areas?
+
+Based on the data analysis, yes, it makes sense to plan roadworks during school holidays in CBD areas. Our data shows that population levels drop significantly during school holidays, especially on weekdays. This reduction in population and foot traffic makes school holidays an ideal time to carry out roadworks with minimal disruption to businesses, commuters, and residents.
+
+Key Findings:
+
+During the school holiday week (June 10-16, 2024), population levels in the CBD areas of Auckland, Wellington, and Christchurch are notably lower compared to the normal working week (June 3-9, 2024).
+The most substantial population drops occur during the weekdays of the holiday week, suggesting that roadworks conducted during these periods would face less disruption and inconvenience to the public.
+
+#134800 auckland university area code
+#326600 christchurch central area code
+#251400 wellington central area code
+
+
+
+```{r, include=FALSE}
+# Load the libraries
+library(dplyr)
+library(readr)
+library(lubridate)
+library(arrow)  # To read Parquet files
+library(tidyr)
+library(ggplot2)
+library(kableExtra)
+library(tidyverse)
+library(scales) #for date formatting
+```
+
+
+```{r, include=FALSE}
+# Load the necessary libraries
+library(readr)
+library(dplyr)
+
+# Load the gzipped CSV file
+final_cleaned_data <- read_csv("final_cleaned_data.csv.gz", show_col_types = FALSE)
+```
+
+```{r Christchurch, echo=FALSE, message=FALSE}
+
+
+non_holidays <- final_cleaned_data[670669:670836, ]
+holidays <- final_cleaned_data[670837:670980, ]
+
+
+ggplot() +
+  #graphs non holidays
+  geom_line(data = non_holidays, aes(x = ts, y = total_count, color = "Non-Holidays")) +
+  #graphs holidays
+  geom_line(data = holidays, aes(x = ts, y = total_count, color = "Holidays")) +
+  #sets labels
+  labs(title = "Christchurch CBD Population", x = "Days", y = "Population") +
+  #to differentiate holidays vs not holidays on graph
+  scale_color_manual(values = c("Non-Holidays" = "blue", "Holidays" = "red")) +
+  # Custom date format from 00-00-00 to Month Day
+  scale_x_datetime(breaks = date_breaks("1 day"), labels = date_format("%b %d")) +
+  theme_minimal() +
+  theme(
+    legend.title = element_blank(),
+    axis.title = element_text(size = 10),  # Adjust axis title size
+    axis.text = element_text(size = 8),     # Adjust axis text size
+    plot.title = element_text(size = 12)    # Adjust plot title size
+  )
+
+```
+
+
+The graph above compares the population levels in the Christchurch Central Business District (CBD) during a normal working week (shown in blue) and a school holiday week (shown in red). The x-axis represents the days of June, while the y-axis shows the total population counts in the CBD area.
+
+#### Key Observations:
+1. Overall Trend:
+During the normal week (June 3 to June 9), the population in Christchurch CBD remains relatively higher compared to the school holiday week (June 10 to June 16). During the holiday week, population levels drop, indicating fewer people are present in the CBD area.
+2. Daily Patterns:
+Both during the normal week and holiday week, the population in the CBD follows a cyclical pattern, with higher peaks during daytime (likely work hours) and lower points at night. However, the peaks during the holiday week are consistently lower compared to the normal week.
+3. Population Peaks:
+The highest peak during the normal week reaches around 200 people on June 3, while during the holiday week, the highest peak remains below 150 people. This suggests that during school holidays, fewer people are commuting into the city center, likely due to reduced work and school-related activities.
+4. Implication for Roadworks:
+The reduced population during school holidays could suggest that scheduling roadworks during this period would minimize disruption to the general public, businesses, and traffic in the CBD. Lower peaks during the holiday week indicate there might be less traffic and fewer pedestrians, making it a more suitable time for construction and maintenance work.
+
+#### Conclusion:
+The graph clearly shows a significant reduction in population in Christchurch CBD during the school holiday week compared to the normal working week. This reduction supports the idea that planning roadworks during school holidays in the CBD could minimize disruptions, improve safety, and be more efficient. By analyzing these population patterns, Fulton Hogan can make more informed decisions regarding roadwork scheduling.
+
+
+```{r Auckland, echo=FALSE, message=FALSE}
+
+#chose auckland university as location point as it is the closest to the CBD within given location ranges
+non_holidays <- final_cleaned_data[125677:125844, ]
+holidays <- final_cleaned_data[125855:125988, ]
+
+
+ggplot() +
+  #graphs non holidays
+  geom_line(data = non_holidays, aes(x = ts, y = total_count, color = "Non-Holidays")) +
+  #graphs holidays
+  geom_line(data = holidays, aes(x = ts, y = total_count, color = "Holidays")) +
+  #sets labels
+  labs(title = "Auckland CBD Population", x = "Days", y = "Population") +
+  #to differentiate holidays vs not holidays on graph
+  scale_color_manual(values = c("Non-Holidays" = "blue", "Holidays" = "red")) +
+  # Custom date format from 00-00-00 to Month Day
+  scale_x_datetime(breaks = date_breaks("1 day"), labels = date_format("%b %d")) +
+  theme_minimal() +
+  theme(
+    legend.title = element_blank(),
+    axis.title = element_text(size = 10),  # Adjust axis title size
+    axis.text = element_text(size = 8),     # Adjust axis text size
+    plot.title = element_text(size = 12)    # Adjust plot title size
+  )
+
+```
+
+This graph visualizes the population levels in the Auckland Central Business District (CBD) during a normal working week (represented by the blue line) and a school holiday week (represented by the red line). The x-axis shows the days of June, while the y-axis represents the total population count within the CBD.
+
+#### Key Observations:
+1. General Trend:
+During the normal working week (June 3 to June 9), the population in Auckland CBD is generally higher, with peaks reaching above 150 people. During the school holiday week (June 10 to June 16), the population levels drop noticeably, with fewer people in the CBD area compared to the normal week.
+2. Daily Patterns:
+The normal week shows a clear pattern with population peaks during the daytime, likely reflecting people commuting into the city for work or activities, and lower points during nighttime. The holiday week follows a similar daily pattern, but with noticeably lower peaks, indicating that fewer people are in the CBD during the holidays.
+3. opulation Peaks:
+The peaks during the normal week tend to go above 100-150 people, while during the holiday week, the peaks are lower, often remaining below 100 people. This pattern is consistent across the days, suggesting a general reduction in the number of people visiting or working in Auckland CBD during school holidays.
+4. Implications for Roadworks:
+Similar to Christchurch, the lower population levels during school holidays suggest that this period would be ideal for planning roadworks. Fewer people in the CBD would mean less disruption to businesses, traffic, and pedestrians.
+The graph clearly supports the idea that school holidays are a time of reduced activity, making it more feasible to conduct construction and maintenance projects in Auckland CBD.
+
+#### Conclusion:
+The graph shows a clear reduction in population during the school holiday week compared to the normal working week. This reinforces the recommendation to schedule roadworks during the holiday period, as it would likely minimize disruptions in Auckland’s CBD, just as it would in Christchurch.
+
+
+
+```{r Wellington, echo=FALSE, message=FALSE}
+
+
+non_holidays <- final_cleaned_data[547693:547860, ]
+holidays <- final_cleaned_data[547861:548004, ]
+
+
+ggplot() +
+  #graphs non holidays
+  geom_line(data = non_holidays, aes(x = ts, y = total_count, color = "Non-Holidays")) +
+  #graphs holidays
+  geom_line(data = holidays, aes(x = ts, y = total_count, color = "Holidays")) +
+  #sets labels
+  labs(title = "Wellington CBD Population", x = "Days", y = "Population") +
+  #to differentiate holidays vs not holidays on graph
+  scale_color_manual(values = c("Non-Holidays" = "blue", "Holidays" = "red")) +
+  # Custom date format from 00-00-00 to Month Day
+  scale_x_datetime(breaks = date_breaks("1 day"), labels = date_format("%b %d")) +
+  theme_minimal() +
+  theme(
+    legend.title = element_blank(),
+    axis.title = element_text(size = 10),  # Adjust axis title size
+    axis.text = element_text(size = 8),     # Adjust axis text size
+    plot.title = element_text(size = 12)    # Adjust plot title size
+  )
+
+```
+
+
+This graph shows the population levels in the Wellington Central Business District (CBD) during a normal working week (blue line) and a school holiday week (red line). The x-axis represents the days of June, and the y-axis shows the population count within the CBD area.
+
+#### Key Observations:
+
+1. General Population Levels:
+During the normal week (June 3 to June 9), the population levels in Wellington CBD are higher, with peaks reaching above 5,000 people on certain days. During the school holiday week (June 10 to June 16), the population levels drop, with no peaks reaching as high as during the normal week, indicating fewer people in the CBD.
+2. Daily Patterns:
+As with the other cities, Wellington shows a regular pattern during both normal and holiday weeks, with higher peaks during the daytime (likely work hours) and lower points at night. The population during the normal week shows much larger fluctuations, while the holiday week is more stable but with generally lower population levels.
+3. Population Peaks:
+The highest population during the normal week reaches around 5,000 people on June 3, and several other days during the week see peaks above 3,500 people. In contrast, the holiday week shows smaller peaks, remaining mostly between 2,500 to 3,000 people, suggesting a significant reduction in CBD activity during school holidays.
+4. Implications for Roadworks:
+With the lower population levels during the school holidays, it makes sense to schedule roadworks during this period. The reduction in the number of people in the CBD would mean fewer disruptions to businesses, traffic, and pedestrians. The holiday week, with fewer spikes in population, would be a more efficient time for infrastructure work in Wellington CBD.
+
+#### Conclusion:
+This graph highlights the significant drop in population during school holidays compared to a normal working week in Wellington CBD. These findings suggest that the school holiday week is an ideal time for planning roadworks, as the lower population levels will minimize disruption and increase the efficiency of such projects.
+
+#### Overall Conclusion
+
+Overall, Across all three cities, there is a consistent and noticeable decrease in population during the school holiday week compared to a normal working week. In each case, fewer people are present in the CBDs, which likely reflects a reduction in work-related commuting, business activity, and other population movements during holidays.The lower population counts during the school holidays make this period ideal for scheduling roadworks and other infrastructure projects in CBD areas. By planning roadworks during holidays, Fulton Hogan can:
+
+- Minimize disruptions to businesses, traffic, and public life.
+
+- Increase safety for workers, as fewer people and vehicles will be present in high-traffic areas.
+
+- Improve operational efficiency, as there will be fewer interruptions and less congestion during construction.
+
+
+
+### 02. Which days are best if roadworks must be completed during the day ?
+
+#### Objective
+This analysis seeks to identify the best days for conducting daytime roadworks in order to minimize disruptions for both traffic and local residents.By scheduling these activities during periods of minimal population presence in the work zones, Fulton Hogan can execute projects more effectively, lessen public grievances, and enhance safety. The report utilizes population data to offer data-driven recommendations that will aid in making informed scheduling choices and improving overall operational efficiency.
+
+#### Data Overview
+This analysis utilizes population data collected from two primary sources:
+
+- Spark Data: 
+Population movement is depicted using mobile signal data. Spark data tracks the real-time locations of mobile users, providing valuable insights into shifts in population density across different areas.
+
+- Vodafone Data: 
+This data measures the number of connected devices, such as smartphones, across various locations. Vodafone's information provides an extra layer of insight into population trends, enhancing the data gathered from Spark.
+
+- Geographic Information and SA2 Codes:
+Both datasets are associated with SA2 codes, which represent statistical geographic areas utilized by the New Zealand government for demographic studies. These codes facilitate the connection of population data to distinct geographic regions, enabling precise evaluation of population density within those areas. This framework is essential for planning roadworks with a comprehensive understanding of the daily activity patterns of the local population.
+
+- Merging the Datasets:
+Combining the Spark and Vodafone datasets provides an in-depth view of population trends in the specified areas. This integration allows for the collection of accurate metrics on the number of people in specific locations at certain times, while also leveraging mobile signal and device connectivity data to improve the accuracy of population estimates.
+
+#### Methodology
+The analysis was conducted using a systematic approach to ensure accurate and actionable insights.
+
+- Data Cleaning and Preparation 
+The raw data obtained from Spark and Vodafone contained population counts for various regions, each linked to specific timestamps. The following steps were taken for data preparation:
+    - Handling Missing Values: Missing values in the datasets were addressed to maintain the integrity of the analysis. Population counts that were absent were either interpolated or excluded based on their significance to the particular analysis.
+    - Datetime Conversion: The datasets timestamps were transformed into a uniform datetime format. This transformation facilitated accurate data filtering based on particular times of the day.
+
+- Filtering for Daytime Hours
+Roadworks typically take place during daylight hours to improve visibility and safety. As a result, the dataset was adjusted to focus on daytime hours, specifically from 9 AM to 5 PM. This method ensures that the analysis aligns with the practical needs of roadwork scheduling. The filtering process removed data from nighttime and early morning hours, which are considered irrelevant for this study.
+
+- Aggregating Population Data by Day of the Week
+The cleaned and filtered data was then grouped by:
+    - SA2 Code: Accurate population estimates for particular geographic areas are essential.
+    - Day of the Week: To consider the variations in population across different days.
+
+The average daily population for each SA2 region was computed, offering insights into the typical number of individuals present in these areas throughout the week. This analysis enabled the identification of days with the lowest population levels.
+
+- Visual Analysis:
+A bar chart was developed to illustrate the average population figures for each day of the week. This visualization facilitates an immediate comparison of population levels throughout the week, allowing stakeholders to easily discern the days with the lowest attendance. The chart is especially beneficial for non-technical stakeholders, as it conveys the information in an accessible manner.
+
+Load Necessary Libraries
+```{r include=FALSE, warning = FALSE}
+library(dplyr)
+library(lubridate)
+library(readr)
+library(arrow)
+library(ggplot2)
+```
+
+```{r echo=FALSE, warning = FALSE}
+
+# Filter for daytime hours (9 AM to 5 PM)
+daytime_data <- final_cleaned_data %>%
+  filter(hour(ts) >= 9 & hour(ts) <= 17)
+
+# Aggregate population counts by SA2 and day
+daytime_aggregated_data <- daytime_data %>%
+  mutate(day = as_date(ts)) %>%  # Extract day from timestamp
+  group_by(sa2, day) %>%
+  summarise(total_daytime_population = sum(total_count, na.rm = TRUE), .groups = "drop")
+
+# Now plot the average population by day of the week
+ggplot(daytime_aggregated_data %>%
+         mutate(day_of_week = wday(day, label = TRUE)) %>%
+         group_by(day_of_week) %>%
+         summarise(avg_population = mean(total_daytime_population, na.rm = TRUE)),
+       aes(x = day_of_week, y = avg_population)) +
+  geom_bar(stat = "identity", fill = "steelblue", width = 0.7, color = "black") +
+  geom_text(aes(label = round(avg_population, 0)), vjust = -0.5, size = 3, color = "black") +
+  labs(title = "Average Population by Day of the Week",
+       x = "Day of the Week",
+       y = "Average Daytime Population") +
+  theme_minimal(base_size = 12) +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5, size = 16),
+        axis.text.x = element_text(face = "bold", size = 10),
+        axis.text.y = element_text(size = 10),
+        axis.title.x = element_text(face = "bold", size = 12),
+        axis.title.y = element_text(face = "bold", size = 12),
+        panel.grid.major = element_line(color = "gray80", linetype = "dashed"))
+```
+
+
+#### Key Findings
+The analysis reveals considerable variations in population levels over the course of the week. These insights are crucial for scheduling roadworks on days with lower population density, which will help minimize potential disruptions.
+
+The analysis revealed clear variations in the average daytime population across the week, with the following figures:
+
+```{r include=FALSE}
+# Load the necessary package
+library(kableExtra)
+```
+
+
+```{r echo=FALSE, warning = FALSE}
+# Load the necessary package
+library(kableExtra)
+
+# Create a data frame for the key findings
+key_findings <- data.frame(
+  Day = c("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
+  Average_Population = c(12876, 12543, 12349, 12201, 12109, 10503, 9068)
+)
+
+# Use inline CSS to make the caption bold, larger, black, and prevent text wrapping
+knitr::kable(key_findings, col.names = c("Day of the Week", "Average Daytime Population"),
+             caption = "<span style='font-size:22px; font-weight:bold; color:black; white-space:nowrap;'>Average Daytime Population by Day of the Week</span>") %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "bordered"), 
+                position = "center", full_width = FALSE)
+
+```
+
+The data reveals a clear trend: Sunday consistently has the lowest average population in different regions. As a result, Sunday is the ideal day for carrying out roadworks. Although Saturday and Friday are also good options due to their relatively lower populations compared to other weekdays, Sunday stands out as the best choice.
+
+#### Recommendation
+The analysis suggests that Sunday is the best day for carrying out roadworks. By scheduling these activities on Sunday, Fulton Hogan can significantly reduce public inconvenience, minimize traffic disruptions, and improve the safety and efficiency of their operations. This recommendation is backed by strong evidence from population data.
+
+- Additional Recommendations:
+    - Saturday could be a suitable choice for carrying out roadworks, particularly if there is a need to extend operations into the weekend.
+    - It is recommended to avoid Monday and Tuesday, as these days usually see the highest traffic levels, leading to more disruptions and potential delays in roadwork projects.
+
+#### Conclusion
+The findings in this report provide a strong recommendation for Fulton Hogan's roadwork scheduling approach. Carrying out roadworks on Sundays offers the best opportunity to lessen public disruption, which in turn minimizes the effects on traffic flow and local residents. This strategy is anticipated to improve project efficiency while also enhancing Fulton Hogan's reputation as a company that values public convenience and safety in its operations.
+By implementing these suggestions, Fulton Hogan can enhance the efficiency of its roadwork operations, adhere to project timelines more successfully, and sustain favorable relationships.
+

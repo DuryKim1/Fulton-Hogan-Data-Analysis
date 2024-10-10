@@ -79,7 +79,10 @@ The final dataset contains the following columns:
 
 Finally, the data was exported as a gzipped CSV file using the write_csv() function, producing the file final_combined_data_with_regions.csv.gz.
 
+
 ## Charts
+=======
+
 
 #134800 auckland university area code
 #326600 christchurch central area code
