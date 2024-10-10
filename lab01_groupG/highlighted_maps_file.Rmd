@@ -1,0 +1,194 @@
+---
+title: "Geographical differences in CBDs using GIS"
+author: "Renata King - 45677452"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+
+
+Key Question - • Are there any geographical differences between CBDs we must be aware of ?
+
+
+
+Loading final cleaned and GIS data.
+```{r}
+library(readr)
+
+
+library(leaflet)
+library(leaflet.extras)
+library(sf)       
+library(dplyr)    
+
+cleaned_data <- read_csv("final_cleaned_data.csv.gz")
+head(cleaned_data)
+
+sa2_shapefile <- st_read("statsnz-statistical-area-2-2023-clipped-generalised-SHP/statistical-area-2-2023-clipped-generalised.shp")
+sa2_shapefile <- st_transform(sa2_shapefile, crs = 4326)  # Transform to WGS84 so aligns with leaflet
+
+
+```
+### Definition of CBD for SA2 Codes - 
+- I've looked up each CBD area and have included every SA2 code that is relevant to that area.
+
+I found and downloaded the sa2 shapefile on the StatsNZ data-finder
+- https://datafinder.stats.govt.nz/layer/111227-statistical-area-2-2023-generalised/
+
+
+```{r}
+
+wgtn_cbd_sa2 <- c(250700, 250902, 250901, 251000, 251400, 251601, 251602, 251700, 251800, 252100)
+
+chch_cbd_sa2 <- c(327100, 326600, 327000, 325800, 325700)
+
+akl_cbd_sa2 <- c(134500, 134302, 131802, 132400, 131300, 133800, 134100, 134301, 135300, 135900, 133301, 135700, 134800, 135100, 133700, 133200, 132700, 133400)
+
+
+akl_shapes <- sa2_shapefile %>%
+  filter(SA22023_V1 %in% akl_cbd_sa2)
+
+wgtn_shapes <- sa2_shapefile %>%
+  filter(SA22023_V1 %in% wgtn_cbd_sa2)
+
+chch_shapes <- sa2_shapefile %>%
+  filter(SA22023_V1 %in% chch_cbd_sa2)
+```
+
+```{r}
+#Auckland CBD Map
+auckland_map <- leaflet() %>%
+  addTiles() %>%
+  setView(lng = 174.7633, lat = -36.8485, zoom = 14) %>%  # Zoom in on Auckland CBD
+  addPolygons(data = akl_shapes, color = "blue", weight = 2, fillOpacity = 0.5, popup = ~SA22023_V1,
+              highlightOptions = highlightOptions(color = "red", weight = 5, bringToFront = TRUE))
+
+# Wellington CBD Map
+wellington_map <- leaflet() %>%
+  addTiles() %>%
+  setView(lng = 174.7762, lat = -41.2865, zoom = 14) %>%  # Zoom in on Wellington CBD
+  addPolygons(data = wgtn_shapes, color = "blue", weight = 2, fillOpacity = 0.5, popup = ~SA22023_V1,
+              highlightOptions = highlightOptions(color = "red", weight = 5, bringToFront = TRUE))
+
+# Christchurch CBD Map
+christchurch_map <- leaflet() %>%
+  addTiles() %>%
+  setView(lng = 172.6362, lat = -43.5321, zoom = 14) %>%  # Zoom in on Christchurch CBD
+  addPolygons(data = chch_shapes, color = "blue", weight = 2, fillOpacity = 0.5, popup = ~SA22023_V1,
+              highlightOptions = highlightOptions(color = "red", weight = 5, bringToFront = TRUE))
+
+```
+
+
+```{r}
+christchurch_map
+```
+
+
+
+```{r}
+wellington_map
+```
+
+
+
+```{r}
+auckland_map
+```
+
+```{r}
+akl_data <- cleaned_data %>%
+  filter(sa2 %in% akl_cbd_sa2)
+
+chch_data <- cleaned_data %>% 
+  filter(sa2 %in% chch_cbd_sa2)
+
+wgtn_data <- cleaned_data %>%
+  filter(sa2 %in% wgtn_cbd_sa2)
+
+akl_data_agg <- akl_data %>%
+  group_by(sa2) %>%
+  summarise(total_count = sum(total_count, na.rm = TRUE))
+
+wgtn_data_agg <- wgtn_data %>%
+  group_by(sa2) %>%
+  summarise(total_count = sum(total_count, na.rm = TRUE))
+
+chch_data_agg <- chch_data %>%
+  group_by(sa2) %>%
+  summarise(total_count = sum(total_count, na.rm = TRUE))
+
+akl_shapes <- akl_shapes %>%
+  mutate(SA22023_V1 = as.numeric(SA22023_V1))
+
+wgtn_shapes <- wgtn_shapes %>%
+  mutate(SA22023_V1 = as.numeric(SA22023_V1))
+
+chch_shapes <- chch_shapes %>%
+  mutate(SA22023_V1 = as.numeric(SA22023_V1))
+
+akl_shapes <- akl_shapes %>%
+  left_join(akl_data_agg, by = c("SA22023_V1" = "sa2"))
+
+wgtn_shapes <- wgtn_shapes %>%
+  left_join(wgtn_data_agg, by = c("SA22023_V1" = "sa2"))
+
+chch_shapes <- chch_shapes %>%
+  left_join(chch_data_agg, by = c("SA22023_V1" = "sa2"))
+```
+
+
+```{r}
+
+auckland_heatmap <- leaflet(akl_shapes) %>%
+  addTiles() %>%
+  setView(lng = 174.7633, lat = -36.8485, zoom = 14) %>%
+  addPolygons(fillColor = ~pal_akl(total_count), weight = 2, color = "blue", fillOpacity = 0.7,
+              popup = ~paste("SA2 Code:", SA22023_V1, "<br>", "Total Count:", total_count),
+              highlightOptions = highlightOptions(color = "red", weight = 5, bringToFront = TRUE)) %>%
+  addLegend(pal = pal_akl, values = ~total_count, opacity = 0.7, title = "Total Count",
+            position = "bottomright")
+
+auckland_heatmap
+```
+
+
+
+
+```{r}
+pal_wgtn <- colorNumeric(palette = "YlOrRd", domain = wgtn_shapes$total_count)
+
+# Wellington CBD Map with heatmap
+wellington_heatmap <- leaflet(wgtn_shapes) %>%
+  addTiles() %>%
+  setView(lng = 174.7762, lat = -41.2865, zoom = 14) %>%
+  addPolygons(fillColor = ~pal_wgtn(total_count), weight = 2, color = "blue", fillOpacity = 0.7,
+              popup = ~paste("SA2 Code:", SA22023_V1, "<br>", "Total Count:", total_count),
+              highlightOptions = highlightOptions(color = "red", weight = 5, bringToFront = TRUE)) %>%
+  addLegend(pal = pal_wgtn, values = ~total_count, opacity = 0.7, title = "Total Count",
+            position = "bottomright")
+
+# Display the Wellington heatmap
+wellington_heatmap
+```
+
+
+
+
+```{r}
+pal_chch <- colorNumeric(palette = "YlOrRd", domain = chch_shapes$total_count)
+
+christchurch_heatmap <- leaflet(chch_shapes) %>%
+  addTiles() %>%
+  setView(lng = 172.6362, lat = -43.5321, zoom = 14) %>%
+  addPolygons(fillColor = ~pal_chch(total_count), weight = 2, color = "blue", fillOpacity = 0.7,
+              popup = ~paste("SA2 Code:", SA22023_V1, "<br>", "Total Count:", total_count),
+              highlightOptions = highlightOptions(color = "red", weight = 5, bringToFront = TRUE)) %>%
+  addLegend(pal = pal_chch, values = ~total_count, opacity = 0.7, title = "Total Count",
+            position = "bottomright")
+
+christchurch_heatmap
+```
+
+
+

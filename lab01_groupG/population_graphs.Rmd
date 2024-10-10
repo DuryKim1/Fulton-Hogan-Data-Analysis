@@ -1,0 +1,126 @@
+---
+title: "Population graphs"
+author: "Chathurangi Godahewa Gamage, Dury Kim, Renata King, Shantikrishna Panicker"
+date: "2024-10-01"
+output: pdf_document
+---
+
+
+#134800 auckland university area code
+#326600 christchurch central area code
+#251400 wellington central area code
+
+
+
+
+#start holidays 2024-06-10
+#end holidays 2024-6-16
+
+
+```{r}
+# Load the libraries
+library(dplyr)
+library(readr)
+library(lubridate)
+library(arrow)  # To read Parquet files
+library(tidyr)
+library(ggplot2)
+library(kableExtra)
+library(tidyverse)
+library(scales) #for date formatting
+```
+
+
+
+```{r Christchurch, echo=FALSE, message=FALSE}
+
+
+non_holidays <- combined_data[670669:670836, ]
+holidays <- combined_data[670837:670980, ]
+
+
+ggplot() +
+  #graphs non holidays
+  geom_line(data = non_holidays, aes(x = ts, y = total_count, color = "Non-Holidays")) +
+  #graphs holidays
+  geom_line(data = holidays, aes(x = ts, y = total_count, color = "Holidays")) +
+  #sets labels
+  labs(title = "Christchurch CBD Population", x = "Days", y = "Population") +
+  #to differentiate holidays vs not holidays on graph
+  scale_color_manual(values = c("Non-Holidays" = "blue", "Holidays" = "red")) +
+  # Custom date format from 00-00-00 to Month Day
+  scale_x_datetime(breaks = date_breaks("1 day"), labels = date_format("%b %d")) +
+  theme_minimal() +
+  theme(
+    legend.title = element_blank(),
+    axis.title = element_text(size = 10),  # Adjust axis title size
+    axis.text = element_text(size = 8),     # Adjust axis text size
+    plot.title = element_text(size = 12)    # Adjust plot title size
+  )
+
+```
+
+
+
+```{r Auckland, echo=FALSE, message=FALSE}
+
+#chose auckland university as location point as it is the closest to the CBD within given location ranges
+non_holidays <- combined_data[125677:125844, ]
+holidays <- combined_data[125855:125988, ]
+
+
+ggplot() +
+  #graphs non holidays
+  geom_line(data = non_holidays, aes(x = ts, y = total_count, color = "Non-Holidays")) +
+  #graphs holidays
+  geom_line(data = holidays, aes(x = ts, y = total_count, color = "Holidays")) +
+  #sets labels
+  labs(title = "Auckland CBD Population", x = "Days", y = "Population") +
+  #to differentiate holidays vs not holidays on graph
+  scale_color_manual(values = c("Non-Holidays" = "blue", "Holidays" = "red")) +
+  # Custom date format from 00-00-00 to Month Day
+  scale_x_datetime(breaks = date_breaks("1 day"), labels = date_format("%b %d")) +
+  theme_minimal() +
+  theme(
+    legend.title = element_blank(),
+    axis.title = element_text(size = 10),  # Adjust axis title size
+    axis.text = element_text(size = 8),     # Adjust axis text size
+    plot.title = element_text(size = 12)    # Adjust plot title size
+  )
+
+```
+
+
+
+```{r Wellington, echo=FALSE, message=FALSE}
+
+
+non_holidays <- combined_data[547693:547860, ]
+holidays <- combined_data[547861:548004, ]
+
+
+ggplot() +
+  #graphs non holidays
+  geom_line(data = non_holidays, aes(x = ts, y = total_count, color = "Non-Holidays")) +
+  #graphs holidays
+  geom_line(data = holidays, aes(x = ts, y = total_count, color = "Holidays")) +
+  #sets labels
+  labs(title = "Wellington CBD Population", x = "Days", y = "Population") +
+  #to differentiate holidays vs not holidays on graph
+  scale_color_manual(values = c("Non-Holidays" = "blue", "Holidays" = "red")) +
+  # Custom date format from 00-00-00 to Month Day
+  scale_x_datetime(breaks = date_breaks("1 day"), labels = date_format("%b %d")) +
+  theme_minimal() +
+  theme(
+    legend.title = element_blank(),
+    axis.title = element_text(size = 10),  # Adjust axis title size
+    axis.text = element_text(size = 8),     # Adjust axis text size
+    plot.title = element_text(size = 12)    # Adjust plot title size
+  )
+
+```
+
+
+
+
+
